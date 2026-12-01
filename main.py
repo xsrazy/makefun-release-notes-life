@@ -55,6 +55,13 @@ Why the others lose head-to-head:
   3:17, and its payoff needs a beat longer to land.
 
 Usage: python3 main.py
+
+Revision (coordinator, 1 Des 22:3x WIB): the first draft's validator
+accepted a line with an embedded newline, which would break the
+bounty's "single line" gate even while passing the length check.
+validate_line now rejects any "\n" or "\r" anywhere in the line, not
+just at the end, so only a true one-liner can reach /output/entry.txt.
+The entry line itself is unchanged.
 """
 
 import os
@@ -76,7 +83,8 @@ def validate_line(line: str) -> str:
     """Check one candidate line against the bounty gate and return it.
 
     Raises ValueError when the line is empty, only whitespace, longer
-    than 160 characters, or ends with a newline (the entry must have
+    than 160 characters, contains an embedded newline (the entry must
+    be a single line), or ends with a newline (the entry must have
     no trailing newline).
     """
     if not isinstance(line, str):
@@ -88,6 +96,8 @@ def validate_line(line: str) -> str:
         )
     if not line.strip():
         raise ValueError("entry must not be only whitespace")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must be a single line")
     if line.endswith("\n") or line.endswith("\r"):
         raise ValueError("entry must not end with a newline")
     return line
